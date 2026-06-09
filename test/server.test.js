@@ -38,8 +38,29 @@ test('home page renders the proxy form', async () => {
     const body = await response.text();
 
     assert.equal(response.status, 200);
-    assert.match(body, /Utopia風/);
+    assert.match(body, /Utopia Proxy/);
     assert.match(body, /action="\/proxy"/);
+    assert.match(body, /href="\/styles.css"/);
+  } finally {
+    await close(server);
+  }
+});
+
+
+test('static assets are served for the site', async () => {
+  const { createServer } = await import('../src/server.js');
+  const server = createServer();
+  await listen(server);
+
+  try {
+    const port = server.address().port;
+    const cssResponse = await fetch(`http://127.0.0.1:${port}/styles.css`);
+    const jsResponse = await fetch(`http://127.0.0.1:${port}/app.js`);
+
+    assert.equal(cssResponse.status, 200);
+    assert.match(await cssResponse.text(), /Utopia Proxy|proxy-form|hero/);
+    assert.equal(jsResponse.status, 200);
+    assert.match(await jsResponse.text(), /proxy-form/);
   } finally {
     await close(server);
   }

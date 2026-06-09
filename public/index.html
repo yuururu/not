@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Utopia風のシンプルなWebプロキシサイト">
+  <title>Utopia Proxy</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <p class="eyebrow">Fast private browsing gateway</p>
+      <h1 id="hero-title">Utopia Proxy</h1>
+      <p class="lead">
+        URLを入力すると、サーバー側でページを取得してリンクを書き換え、プロキシ経由で閲覧できます。
+      </p>
+
+      <form id="proxy-form" class="proxy-form" action="/proxy" method="get">
+        <label class="sr-only" for="target-url">開きたいURL</label>
+        <input
+          id="target-url"
+          name="url"
+          type="url"
+          inputmode="url"
+          autocomplete="url"
+          placeholder="https://example.com"
+          required
+          autofocus
+        >
+        <button type="submit">Open</button>
+      </form>
+
+      <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="quick-links" aria-labelledby="quick-links-title">
+      <div>
+        <p class="section-kicker">Quick start</p>
+        <h2 id="quick-links-title">試しに開く</h2>
+      </div>
+      <div class="cards">
+        <a class="card" href="/proxy?url=https%3A%2F%2Fexample.com%2F" data-demo-url="https://example.com/">
+          <span>Example</span>
+          <strong>https://example.com/</strong>
+        </a>
+        <a class="card" href="/proxy?url=https%3A%2F%2Fwww.iana.org%2F" data-demo-url="https://www.iana.org/">
+          <span>IANA</span>
+          <strong>https://www.iana.org/</strong>
+        </a>
+        <a class="card" href="/proxy?url=https%3A%2F%2Fdeveloper.mozilla.org%2F" data-demo-url="https://developer.mozilla.org/">
+          <span>MDN</span>
+          <strong>https://developer.mozilla.org/</strong>
+        </a>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <p class="section-kicker">Features</p>
+      <h2 id="features-title">このサイトでできること</h2>
+      <ul>
+        <li>HTML内のリンク・画像・フォーム送信先をプロキシURLに変換</li>
+        <li>localhostやprivate IPへのアクセスを既定でブロック</li>
+        <li>タイムアウトと最大レスポンスサイズで重いページを制限</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

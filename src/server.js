@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import dns from 'node:dns/promises';
@@ -9,6 +10,11 @@ const MAX_RESPONSE_BYTES = Number(process.env.PROXY_MAX_RESPONSE_BYTES ?? 10 * 1
 const REQUEST_TIMEOUT_MS = Number(process.env.PROXY_REQUEST_TIMEOUT_MS ?? 15000);
 const ALLOW_PRIVATE_NETWORKS = process.env.PROXY_ALLOW_PRIVATE === '1';
 const SERVER_NAME = 'utopia-like-proxy';
+const PUBLIC_FILES = new Map([
+  ['/', { file: new URL('../public/index.html', import.meta.url), type: 'text/html; charset=utf-8' }],
+  ['/styles.css', { file: new URL('../public/styles.css', import.meta.url), type: 'text/css; charset=utf-8' }],
+  ['/app.js', { file: new URL('../public/app.js', import.meta.url), type: 'text/javascript; charset=utf-8' }]
+]);
 
 const HOP_BY_HOP_HEADERS = new Set([
   'connection',
@@ -28,8 +34,8 @@ export function createServer() {
     try {
       const requestUrl = new URL(request.url ?? '/', getOrigin(request));
 
-      if (request.method === 'GET' && requestUrl.pathname === '/') {
-        sendHome(response);
+      if (request.method === 'GET' && PUBLIC_FILES.has(requestUrl.pathname)) {
+        servePublicFile(response, requestUrl.pathname);
         return;
       }
 
@@ -228,43 +234,27 @@ function readLimited(stream, limit) {
   });
 }
 
-function sendHome(response) {
-  const html = `<!doctype html>
-<html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Utopia-like Proxy</title>
-  <style>
-    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: radial-gradient(circle at top, #334155, #020617 62%); color: #e2e8f0; }
-    main { width: min(720px, calc(100vw - 32px)); padding: 40px; border: 1px solid #475569; border-radius: 28px; background: rgba(15, 23, 42, 0.84); box-shadow: 0 24px 80px rgba(0,0,0,.45); }
-    h1 { margin: 0 0 12px; font-size: clamp(2rem, 8vw, 4.5rem); letter-spacing: -.06em; }
-    p { color: #cbd5e1; line-height: 1.7; }
-    form { display: flex; gap: 12px; margin-top: 28px; }
-    input { flex: 1; min-width: 0; border: 1px solid #64748b; border-radius: 999px; padding: 16px 20px; background: #0f172a; color: #f8fafc; font-size: 1rem; }
-    button { border: 0; border-radius: 999px; padding: 0 24px; background: linear-gradient(135deg, #38bdf8, #a78bfa); color: #020617; font-weight: 800; cursor: pointer; }
-    code { color: #93c5fd; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>Proxy</h1>
-    <p>Utopia風のシンプルなWebプロキシです。URLを入力すると、このサーバーがページを取得し、HTML内のリンクを <code>/proxy?url=...</code> に書き換えます。</p>
-    <form action="/proxy" method="get">
-      <input name="url" type="url" placeholder="https://example.com" required autofocus>
-      <button type="submit">Open</button>
-    </form>
-  </main>
-</body>
-</html>`;
-  response.writeHead(200, {
-    'content-type': 'text/html; charset=utf-8',
-    'content-length': Buffer.byteLength(html)
-  });
-  response.end(html);
-}
+function servePublicFile(response, pathname) {
+  const publicFile = PUBLIC_FILES.get(pathname);
 
+  if (!publicFile) {
+    sendText(response, 404, 'Not found');
+    return;
+  }
+
+  const stream = fs.createReadStream(publicFile.file);
+  stream.on('open', () => {
+    response.writeHead(200, { 'content-type': publicFile.type });
+    stream.pipe(response);
+  });
+  stream.on('error', () => {
+    if (!response.headersSent) {
+      sendText(response, 500, 'Static file could not be read.');
+      return;
+    }
+    response.destroy();
+  });
+}
 function sendText(response, statusCode, message) {
   response.writeHead(statusCode, { 'content-type': 'text/plain; charset=utf-8' });
   response.end(message);

@@ -5,6 +5,7 @@ Utopia風のシンプルなWebプロキシサーバーです。トップペー�
 ## 機能
 
 - Node.js標準ライブラリだけで動作する軽量なHTTPプロキシ
+- `public/index.html` / `public/styles.css` / `public/app.js` に分けたサイトUI
 - `http://` と `https://` のみ許可
 - HTMLの `href` / `src` / `action` をプロキシ経由URLに書き換え
 - リダイレクト先もプロキシ経由URLに変換
@@ -25,6 +26,17 @@ npm start
 
 ```bash
 PORT=3000 npm start
+```
+
+## ファイル構成
+
+```text
+public/
+  index.html   # プロキシサイトのHTML
+  styles.css   # Utopia風の見た目
+  app.js       # URL入力の簡易バリデーション
+src/
+  server.js    # 静的ファイル配信と /proxy ルート
 ```
 
 ## 使い方
