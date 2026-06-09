@@ -1,0 +1,15 @@
+{
+  "name": "utopia-like-proxy",
+  "version": "0.1.0",
+  "description": "A small Utopia-style browser proxy server with SSRF protections.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
